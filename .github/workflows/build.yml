@@ -1,4 +1,4 @@
-name: Mirror Nano11 to GitHub Releases
+name: Mirror Nano11 to GitHub Artifact
 
 on:
   workflow_dispatch:
@@ -7,13 +7,6 @@ on:
         description: 'URL Download SourceForge (tanpa token ts=)'
         required: true
         default: 'https://downloads.sourceforge.net/project/tiny-11-releases/Nano11-Home-Latest/nano11-Latest-26300.9457-English-Home-2026-12-13.iso?ts=gAAAAABrJSXNdjVHEyxyiaIr4ZSBvqYQV4jE3s6CwHdTwAkwJIQ81BuG8bksPMFPErEbIarLIJ_l2vUlDPv-p1ky2TUwoAzdEA%3D%3D&r=https%3A%2F%2Fsourceforge.net%2Fprojects%2Ftiny-11-releases%2Ffiles%2FNano11-Home-Latest%2Fnano11-Latest-26300.9457-English-Home-2026-12-13.iso%2Fdownload'
-      release_tag:
-        description: 'Tag untuk GitHub Release'
-        required: true
-        default: 'nano11-26300.9457-2026-12-13'
-
-permissions:
-  contents: write
 
 jobs:
   mirror:
@@ -32,15 +25,9 @@ jobs:
           aria2c -x 8 -s 8 -k 1M -U "Wget/1.21" --max-tries=5 --retry-wait=5 -o "nano11-Latest-26300.9457-English-Home-2026-12-13.iso" "$ISO_URL"
           ls -lh *.iso
 
-      - name: Kompres ke ZIP (-q -6)
-        run: |
-          zip -q -6 "nano11-Latest-26300.9457-English-Home-2026-12-13.zip" "nano11-Latest-26300.9457-English-Home-2026-12-13.iso"
-          rm -f *.iso
-          ls -lh *.zip
-
-      - name: Upload ke GitHub Releases
-        uses: softprops/action-gh-release@v2
+      - name: Upload ISO langsung tanpa ZIP
+        uses: actions/upload-artifact@v7
         with:
-          tag_name: ${{ github.event.inputs.release_tag }}
-          name: "Nano11 26300.9457 (2026-12-13)"
-          files: nano11-Latest-26300.9457-English-Home-2026-12-13.zip
+          path: nano11-Latest-26300.9457-English-Home-2026-12-13.iso
+          archive: false
+          retention-days: 90
